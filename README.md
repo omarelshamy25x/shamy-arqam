@@ -4,6 +4,7 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/shamy-arqam.svg)](https://pypi.org/project/shamy-arqam/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![tests](https://github.com/omarelshamy25x/shamy-arqam/actions/workflows/tests.yml/badge.svg)](https://github.com/omarelshamy25x/shamy-arqam/actions/workflows/tests.yml)
+[![docs](https://img.shields.io/badge/docs-shamy%20hub-d7613c)](https://omarelshamy25x.github.io/shamy/)
 
 Digits and numbers in any of the world's scripts, and numbers written out in Egyptian Arabic.
 
