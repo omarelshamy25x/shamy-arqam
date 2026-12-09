@@ -18,7 +18,9 @@ digit blocks Unicode has, detects which one a string is in, and writes numbers o
 words.
 
 ```python
->>> from shamy_arqam import to_ascii, to_arabic, parse_number, format_number, to_words
+>>> from shamy_arqam import (
+...     digit_style, format_number, parse_number, to_arabic, to_ascii, to_digits, to_words
+... )
 >>> to_ascii("السعر ١٢٣٤٫٥ جنيه")
 'السعر 1234.5 جنيه'
 >>> to_arabic("total 1234.5")
