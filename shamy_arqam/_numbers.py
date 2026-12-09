@@ -17,7 +17,7 @@ from ._digits import (
 )
 
 #: A plain number: optional sign, digits with optional thousands grouping, optional fraction.
-_NUMBER = re.compile(r"^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$")
+_NUMBER = re.compile(r"^[+-]?(?:\d{1,3}(?:[, \u00a0\u202f]\d{3})+|\d+)(?:\.\d+)?$")
 
 
 def parse_number(text: str) -> Decimal:
@@ -25,8 +25,9 @@ def parse_number(text: str) -> Decimal:
 
     Digits in any of the world's systems (Arabic-Indic, Persian, Devanagari, Thai, fullwidth and
     the rest of Unicode's decimal blocks), the Arabic decimal and thousands separators, grouping
-    commas and a percent sign are all accepted. Anything else raises ``ValueError`` rather
-    than being half-read, because a silently wrong amount is worse than a refusal.
+    commas, grouping spaces (including no-break spaces) and a percent sign are all accepted.
+    Anything else raises ``ValueError`` rather than being half-read, because a silently wrong
+    amount is worse than a refusal.
     """
     if not isinstance(text, str):
         raise TypeError("parse_number() expects a str, got %s" % type(text).__name__)
@@ -40,7 +41,7 @@ def parse_number(text: str) -> Decimal:
     if not _NUMBER.match(cleaned):
         raise ValueError("not a number: %r" % text)
     try:
-        return Decimal(cleaned.replace(",", ""))
+        return Decimal(re.sub(r"[, \u00a0\u202f]", "", cleaned))
     except InvalidOperation:  # pragma: no cover - the regex already rejects these
         raise ValueError("not a number: %r" % text)
 

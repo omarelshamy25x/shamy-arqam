@@ -123,7 +123,18 @@ def test_a_number_is_read_out_of_the_text(text, expected):
     assert parse_number(text) == expected
 
 
-@pytest.mark.parametrize("text", ["", "abc", "12abc", "1.2.3", "1,23", "--4", "\u0661\u0662\u0663x"])
+@pytest.mark.parametrize("separator", [" ", "\u00a0", "\u202f"])
+def test_space_grouped_numbers_round_trip(separator):
+    rendered = format_number(1234567, thousands_sep=separator)
+    assert parse_number(rendered) == Decimal("1234567")
+    assert is_number(rendered)
+
+
+def test_arabic_digits_accept_a_space_grouping():
+    assert parse_number("١ ٢٣٤") == Decimal("1234")
+
+
+@pytest.mark.parametrize("text", ["", "abc", "12abc", "12 apples", "12 34", "1.2.3", "1,23", "--4", "\u0661\u0662\u0663x"])
 def test_text_that_is_not_a_number_is_refused(text):
     with pytest.raises(ValueError):
         parse_number(text)
