@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `parse_number()` reads a number grouped with ASCII spaces, no-break spaces or narrow no-break spaces when each group has three digits, so it round-trips `format_number(..., thousands_sep=...)` (#2).
+
 ## 0.2.0
 
 - Every decimal digit block Unicode has, not only the Arabic three: 77 systems, ASCII included,
