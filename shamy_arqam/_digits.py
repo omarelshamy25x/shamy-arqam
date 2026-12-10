@@ -99,6 +99,26 @@ def has_digits(text: str) -> bool:
     return any(char in _TO_ASCII for char in text)
 
 
+def find_digits(text: str) -> list:
+    """Every digit in ``text``, in order, with where it is and which system it belongs to.
+
+    Each entry is ``{"index": i, "char": c, "system": style, "value": n}``, so a caller can act
+    on one run of a mixed string without walking it character by character:
+
+        >>> find_digits("\u0661\u0662 3")
+        [{'index': 0, 'char': '\u0661', 'system': 'arabic', 'value': 1}, {'index': 1, 'char': '\u0662', 'system': 'arabic', 'value': 2}, {'index': 3, 'char': '3', 'system': 'ascii', 'value': 3}]
+
+    Text with no digits returns an empty list.
+    """
+    if not isinstance(text, str):
+        raise TypeError("find_digits() expects a str, got %s" % type(text).__name__)
+    return [
+        {"index": index, "char": char, "system": _STYLE_OF[char], "value": int(_TO_ASCII[char])}
+        for index, char in enumerate(text)
+        if char in _STYLE_OF
+    ]
+
+
 def detect_systems(text: str) -> list:
     """The digit systems ``text`` uses, sorted. Empty when it holds no digits at all."""
     return sorted({_STYLE_OF[char] for char in text if char in _STYLE_OF})

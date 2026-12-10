@@ -67,7 +67,9 @@ sentence, is left alone.
 
 `digit_style(text)` says which system a string is in: `"arabic"`, `"thai"`, `"fullwidth"`, a
 block name, `"mixed"` when two systems appear together, and `""` when there are no digits at all.
-`detect_systems(text)` returns every system present. `digit_systems()` lists the names you can
+`detect_systems(text)` returns every system present, and `find_digits(text)` says where
+each digit is: one `{"index", "char", "system", "value"}` dict per digit, in order, so
+you can convert or check one run of a mixed string without walking it yourself. `digit_systems()` lists the names you can
 pass as `style`, and `has_digits(text)` answers whether there are any digits at all.
 
 `parse_number(text)` reads one number and returns a `Decimal`. Arabic or ASCII digits,

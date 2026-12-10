@@ -13,6 +13,7 @@ from shamy_arqam import (
     detect_systems,
     digit_style,
     digit_systems,
+    find_digits,
     format_number,
     has_arabic_digits,
     has_digits,
@@ -261,3 +262,44 @@ def test_the_cli_still_reads_arabic_digits_to_ascii():
 def test_the_cli_formats_in_a_named_system():
     out = _run([sys.executable, "-m", "shamy_arqam", "--format", "--to", "thai", "1234"], capture_output=True, check=True)
     assert out.stdout.strip() == "\u0e51,\u0e52\u0e53\u0e54"
+
+
+def test_find_digits_says_where_each_digit_is():
+    assert find_digits("\u0661\u0662 3") == [
+        {"index": 0, "char": "\u0661", "system": "arabic", "value": 1},
+        {"index": 1, "char": "\u0662", "system": "arabic", "value": 2},
+        {"index": 3, "char": "3", "system": "ascii", "value": 3},
+    ]
+
+
+def test_find_digits_on_a_mixed_line_picks_out_one_run():
+    text = "code \u0661\u0662\u0663 and id 456"
+    arabic = [d["index"] for d in find_digits(text) if d["system"] == "arabic"]
+    assert "".join(text[i] for i in arabic) == "\u0661\u0662\u0663"
+    assert [d["value"] for d in find_digits(text) if d["system"] == "ascii"] == [4, 5, 6]
+
+
+@pytest.mark.parametrize("style", sorted(STYLES))
+def test_find_digits_reports_system_and_value_for_every_style(style):
+    found = find_digits(STYLES[style])
+    assert [d["system"] for d in found] == [style] * 10
+    assert [d["value"] for d in found] == list(range(10))
+    assert [d["index"] for d in found] == list(range(10))
+    assert all(set(d) == {"index", "char", "system", "value"} for d in found)
+
+
+def test_find_digits_on_text_without_digits_is_empty():
+    assert find_digits("abc") == []
+    assert find_digits("") == []
+
+
+@pytest.mark.parametrize("value", [None, 123, ["1"]])
+def test_find_digits_rejects_a_non_string(value):
+    with pytest.raises(TypeError, match=r"find_digits\(\) expects a str"):
+        find_digits(value)
+
+
+def test_detect_systems_and_digit_style_agree_with_find_digits():
+    assert detect_systems("\u0661 2") == ["arabic", "ascii"]
+    assert digit_style("\u0661 2") == "mixed"
+    assert digit_style("\u0e51\u0e52") == "thai"

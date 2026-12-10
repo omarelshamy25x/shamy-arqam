@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `find_digits(text)` returns every digit with its index, character, system and value, so a
+  mixed string can be handled run by run (#3). `detect_systems()` and `digit_style()` are
+  unchanged.
 - `parse_number()` reads a number grouped with ASCII spaces, no-break spaces or narrow no-break spaces when each group has three digits, so it round-trips `format_number(..., thousands_sep=...)` (#2).
 
 ## 0.2.0
