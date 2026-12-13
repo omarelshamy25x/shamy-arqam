@@ -19,7 +19,8 @@ words.
 
 ```python
 >>> from shamy_arqam import (
-...     digit_style, format_number, parse_number, to_arabic, to_ascii, to_digits, to_words
+...     digit_style, find_digits, format_number, parse_number, to_arabic, to_ascii, to_digits,
+...     to_words
 ... )
 >>> to_ascii("السعر ١٢٣٤٫٥ جنيه")
 'السعر 1234.5 جنيه'
@@ -69,6 +70,9 @@ sentence, is left alone.
 block name, `"mixed"` when two systems appear together, and `""` when there are no digits at all.
 `detect_systems(text)` returns every system present. `digit_systems()` lists the names you can
 pass as `style`, and `has_digits(text)` answers whether there are any digits at all.
+`find_digits(text)` returns every digit in the string in order, with its `index`, its `char`, the
+`system` it belongs to and its `value`, so a string that mixes two systems can be read one
+character at a time instead of walked by the caller.
 
 `parse_number(text)` reads one number and returns a `Decimal`. Arabic or ASCII digits,
 grouping, either separator and a trailing percent sign are accepted. Anything that is not

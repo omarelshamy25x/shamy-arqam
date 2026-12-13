@@ -104,17 +104,37 @@ def detect_systems(text: str) -> list:
     return sorted({_STYLE_OF[char] for char in text if char in _STYLE_OF})
 
 
+def find_digits(text: str) -> list:
+    """Every digit character in ``text``, in order, with its system and its value.
+
+    ``digit_style()`` says which systems a string uses, not where they are. In a string that mixes
+    two of them, the position is the part a caller needs: to convert only the Arabic-Indic run in
+    ``"code \u0661\u0662\u0663 and id 456"``, they would otherwise walk the characters themselves.
+
+    Each entry is a dict with the character's ``index`` in the string, the ``char``, the ``system``
+    it belongs to and its ``value`` as an int. Characters that are not digits are not reported, so
+    text with no digits at all gives an empty list.
+    """
+    if not isinstance(text, str):
+        raise TypeError("find_digits() expects a str, got %s" % type(text).__name__)
+    return [
+        {"index": index, "char": char, "system": _STYLE_OF[char], "value": int(_TO_ASCII[char])}
+        for index, char in enumerate(text)
+        if char in _STYLE_OF
+    ]
+
+
 def digit_style(text: str) -> str:
     """The digit system ``text`` uses: ``"ascii"``, ``"arabic"``, ``"persian"``, a block name.
 
     Text that mixes two systems returns ``"mixed"``, because naming one of them would be a guess.
     Text with no digits at all returns ``""``, because there is nothing to name.
     """
-    found = detect_systems(text)
+    found = {entry["system"] for entry in find_digits(text)}
     if not found:
         return ""
     if len(found) == 1:
-        return found[0]
+        return found.pop()
     return "mixed"
 
 

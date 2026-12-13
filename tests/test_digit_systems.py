@@ -13,6 +13,7 @@ from shamy_arqam import (
     detect_systems,
     digit_style,
     digit_systems,
+    find_digits,
     format_number,
     has_arabic_digits,
     has_digits,
@@ -261,3 +262,42 @@ def test_the_cli_still_reads_arabic_digits_to_ascii():
 def test_the_cli_formats_in_a_named_system():
     out = _run([sys.executable, "-m", "shamy_arqam", "--format", "--to", "thai", "1234"], capture_output=True, check=True)
     assert out.stdout.strip() == "\u0e51,\u0e52\u0e53\u0e54"
+
+
+def test_find_digits_reports_every_digit_in_order():
+    assert find_digits("\u0661\u0662 3") == [
+        {"index": 0, "char": "\u0661", "system": "arabic", "value": 1},
+        {"index": 1, "char": "\u0662", "system": "arabic", "value": 2},
+        {"index": 3, "char": "3", "system": "ascii", "value": 3},
+    ]
+
+
+def test_find_digits_is_empty_when_there_is_nothing_to_report():
+    assert find_digits("abc") == []
+    assert find_digits("") == []
+
+
+def test_find_digits_reports_the_value_of_a_run_of_ascii_digits():
+    found = find_digits("id 456")
+    assert [entry["index"] for entry in found] == [3, 4, 5]
+    assert [entry["value"] for entry in found] == [4, 5, 6]
+    assert {entry["system"] for entry in found} == {"ascii"}
+
+
+def test_find_digits_needs_a_string():
+    with pytest.raises(TypeError, match="find_digits"):
+        find_digits(123)
+
+
+def test_every_style_reports_its_own_system_and_value():
+    for name, digits in STYLES.items():
+        found = find_digits(digits)
+        assert [entry["char"] for entry in found] == list(digits), name
+        assert [entry["system"] for entry in found] == [name] * 10, name
+        assert [entry["value"] for entry in found] == list(range(10)), name
+
+
+def test_digit_style_agrees_with_find_digits():
+    assert digit_style("\u0661 2") == "mixed"
+    assert digit_style("\u0661\u0662") == find_digits("\u0661\u0662")[0]["system"] == "arabic"
+    assert digit_style("abc") == ""

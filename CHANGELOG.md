@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `find_digits(text)` returns every digit in a string in order, with its index, the system it
+  belongs to and its value, so a string that mixes two systems can be read one character at a
+  time; `digit_style()` is now written in terms of it (#3).
 - `parse_number()` reads a number grouped with ASCII spaces, no-break spaces or narrow no-break spaces when each group has three digits, so it round-trips `format_number(..., thousands_sep=...)` (#2).
 
 ## 0.2.0
